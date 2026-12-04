@@ -1,78 +1,64 @@
-:root {
-  --sand: #f3f1e6;
-  --sand-dark: #e4e0cc;
-  --pond: #3f6b4a;
-  --pond-dark: #2f5238;
-  --moss: #8aa43b;
-  --moss-dark: #6f8530;
-  --mud: #3b2f24;
-  --text: #3a3a3a;
-}
+/* colors used in this site
+   sand        #f3f1e6  (page background)
+   dark sand   #e4e0cc
+   pond green  #3f6b4a
+   dark pond   #2f5238
+   moss green  #8aa43b
+   dark moss   #6f8530
+   mud brown   #3b2f24
+*/
 
 body {
-  background-color: var(--sand);
-  color: var(--text);
+  background-color: #f3f1e6;
+  color: #3a3a3a;
   font-family: "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
 .section-title {
-  color: var(--mud);
+  color: #3b2f24;
   font-weight: 700;
-  position: relative;
   padding-bottom: 10px;
   margin-bottom: 20px;
-}
-
-.section-title::after {
-  content: "";
-  display: block;
-  width: 60px;
-  height: 4px;
-  background-color: var(--moss);
-  border-radius: 2px;
-  margin-top: 8px;
-}
-
-.section-title.text-center::after {
-  margin-left: auto;
-  margin-right: auto;
+  border-bottom: 3px solid #8aa43b;
 }
 
 .btn-primary {
-  background-color: var(--moss);
-  border-color: var(--moss);
+  background-color: #8aa43b;
+  border-color: #8aa43b;
   transition: all 0.3s ease;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background-color: var(--moss-dark);
-  border-color: var(--moss-dark);
+  background-color: #6f8530;
+  border-color: #6f8530;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .bg-moss {
-  background-color: var(--moss);
+  background-color: #8aa43b;
 }
 
 .bg-pond {
-  background-color: var(--pond);
+  background-color: #3f6b4a;
 }
 
+/* navbar */
+
 .main-navbar {
-  background-color: var(--mud);
+  background-color: #3b2f24;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .main-navbar .navbar-brand {
   font-weight: 800;
   font-size: 1.6rem;
-  color: var(--sand);
+  color: #f3f1e6;
 }
 
 .main-navbar .nav-link {
-  color: var(--sand-dark);
+  color: #e4e0cc;
   margin: 0 6px;
   transition: color 0.3s ease;
 }
@@ -83,18 +69,38 @@ body {
 
 .main-navbar .nav-link.active {
   color: #fff;
-  border-bottom: 2px solid var(--moss);
+  border-bottom: 2px solid #8aa43b;
 }
 
+/* home page */
+
 .hero {
-  background: linear-gradient(rgba(47, 82, 56, 0.72), rgba(59, 47, 36, 0.82)),
-              url("https://commons.wikimedia.org/wiki/Special:FilePath/Red_eyed_tree_frog_edit2.jpg?width=1600") center/cover no-repeat;
+  background-image: linear-gradient(rgba(47, 82, 56, 0.72), rgba(59, 47, 36, 0.82)),
+                    url("https://commons.wikimedia.org/wiki/Special:FilePath/Red_eyed_tree_frog_edit2.jpg?width=1600");
+  background-size: cover;
+  background-position: center;
   color: #fff;
   padding: 90px 0;
 }
 
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero h1,
+.hero p {
+  animation: fadeUp 1s ease;
+}
+
 .hero .btn-outline-light:hover {
-  color: var(--pond-dark);
+  color: #2f5238;
 }
 
 .intro-img {
@@ -106,7 +112,7 @@ body {
 }
 
 .featured-section {
-  background-color: var(--sand-dark);
+  background-color: #e4e0cc;
 }
 
 .frog-card,
@@ -128,12 +134,6 @@ body {
   object-fit: cover;
 }
 
-.part-icon {
-  font-size: 2.5rem;
-  color: var(--pond);
-  display: block;
-}
-
 .fact-box {
   background-color: #fff;
   border-radius: 12px;
@@ -147,7 +147,7 @@ body {
 }
 
 .fact-box h3 {
-  color: var(--moss-dark);
+  color: #6f8530;
   font-weight: 800;
   font-size: 2.2rem;
   margin-bottom: 5px;
@@ -155,27 +155,29 @@ body {
 
 .fact-box p {
   margin: 0;
-  color: var(--text);
+  color: #3a3a3a;
 }
 
 .cta {
-  background-color: var(--pond);
+  background-color: #3f6b4a;
   color: #fff;
 }
 
 .cta .btn-light {
-  color: var(--pond-dark);
+  color: #2f5238;
   font-weight: 600;
   transition: all 0.3s ease;
 }
 
 .cta .btn-light:hover {
-  background-color: var(--mud);
+  background-color: #3b2f24;
   color: #fff;
 }
 
+/* register page */
+
 .form-card {
-  border-top: 5px solid var(--moss);
+  border-top: 5px solid #8aa43b;
 }
 
 .table .btn-sm {
@@ -185,6 +187,8 @@ body {
 .table .btn-sm:hover {
   transform: scale(1.1);
 }
+
+/* gallery page */
 
 .gallery-item {
   position: relative;
@@ -210,28 +214,25 @@ body {
   position: absolute;
   bottom: 0;
   left: 0;
-  right: 0;
-  background: rgba(59, 47, 36, 0.88);
+  width: 100%;
+  background-color: rgba(59, 47, 36, 0.88);
   color: #fff;
   padding: 12px;
   text-align: center;
   font-size: 0.9rem;
   line-height: 1.5;
-  transform: translateY(100%);
-  transition: transform 0.4s ease;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
 .gallery-item:hover figcaption {
-  transform: translateY(0);
+  opacity: 1;
 }
 
-.mission-box {
-  background-color: var(--pond);
-  color: #fff;
-}
+/* frog body page */
 
 .table-pond th {
-  background-color: var(--pond);
+  background-color: #3f6b4a;
   color: #fff;
 }
 
@@ -241,14 +242,14 @@ body {
 }
 
 .diet-box {
-  background-color: var(--sand-dark);
-  border-left: 5px solid var(--moss);
+  background-color: #e4e0cc;
+  border-left: 5px solid #8aa43b;
   border-radius: 8px;
   padding: 20px;
 }
 
 .diet-box h5 {
-  color: var(--pond-dark);
+  color: #2f5238;
   margin-bottom: 12px;
 }
 
@@ -262,9 +263,7 @@ body {
 
 .stage-img {
   width: 100%;
-  height: 100%;
-  min-height: 260px;
-  max-height: 420px;
+  height: 300px;
   object-fit: cover;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -273,14 +272,13 @@ body {
 .stage-box {
   background-color: #fff;
   border-radius: 12px;
-  border-left: 6px solid var(--moss);
+  border-left: 6px solid #8aa43b;
   padding: 22px 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  height: 100%;
 }
 
 .stage-title {
-  color: var(--mud);
+  color: #3b2f24;
   font-weight: 700;
   margin-bottom: 14px;
 }
@@ -292,7 +290,7 @@ body {
   line-height: 36px;
   text-align: center;
   border-radius: 50%;
-  background-color: var(--moss);
+  background-color: #8aa43b;
   color: #fff;
   font-size: 1rem;
   margin-right: 8px;
@@ -306,17 +304,13 @@ body {
 
 .stage-facts li {
   padding: 6px 0;
-  border-bottom: 1px dashed var(--sand-dark);
+  border-bottom: 1px dashed #e4e0cc;
   font-size: 0.95rem;
   line-height: 1.5;
 }
 
-.stage-facts li:last-child {
-  border-bottom: none;
-}
-
 .stage-facts strong {
-  color: var(--pond-dark);
+  color: #2f5238;
 }
 
 .stage-box p {
@@ -325,13 +319,15 @@ body {
   font-size: 0.95rem;
 }
 
+/* contact page */
+
 .info-card {
-  background-color: var(--mud);
-  color: var(--sand);
+  background-color: #3b2f24;
+  color: #f3f1e6;
 }
 
 .info-link {
-  color: var(--moss);
+  color: #8aa43b;
   text-decoration: none;
 }
 
@@ -344,39 +340,26 @@ body {
   margin-bottom: 14px;
 }
 
-.contact-list i {
-  color: var(--moss);
-  margin-right: 8px;
-}
-
 .social-link {
-  display: inline-block;
-  color: var(--sand);
-  font-size: 1.5rem;
+  color: #f3f1e6;
   margin-right: 15px;
-  transition: color 0.3s ease, transform 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .social-link:hover {
-  color: var(--moss);
-  transform: scale(1.2);
+  color: #8aa43b;
 }
 
-.accordion-button:not(.collapsed) {
-  background-color: var(--sand-dark);
-  color: var(--mud);
-}
-
-.accordion-button:focus {
-  box-shadow: 0 0 0 0.25rem rgba(63, 107, 74, 0.3);
-}
+/* footer */
 
 .main-footer {
-  background-color: var(--mud);
-  color: var(--sand-dark);
+  background-color: #3b2f24;
+  color: #e4e0cc;
   margin-top: 40px;
   font-size: 0.95rem;
 }
+
+/* phones */
 
 @media (max-width: 576px) {
   .hero {
@@ -396,7 +379,6 @@ body {
   }
 
   .stage-img {
-    min-height: 200px;
-    max-height: 240px;
+    height: 220px;
   }
 }

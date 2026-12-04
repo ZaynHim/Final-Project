@@ -1,7 +1,7 @@
-const STORAGE_KEY = "frogquest_bookings_v4";
+// ===== Bookings page =====
 
 function getExplorers() {
-  const data = localStorage.getItem(STORAGE_KEY);
+  const data = localStorage.getItem("frogquest_bookings");
   if (data === null) {
     return [];
   }
@@ -9,9 +9,10 @@ function getExplorers() {
 }
 
 function saveExplorers(explorers) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(explorers));
+  localStorage.setItem("frogquest_bookings", JSON.stringify(explorers));
 }
 
+// shows a bootstrap alert and removes it after 3 seconds
 function showAlert(containerId, message, type) {
   const container = document.getElementById(containerId);
 
@@ -28,51 +29,44 @@ function showAlert(containerId, message, type) {
 }
 
 const registerForm = document.getElementById("registerForm");
-const tableBody = document.getElementById("explorersTableBody");
 
 function renderTable() {
   const explorers = getExplorers();
+  const tableBody = document.getElementById("explorersTableBody");
   const emptyMessage = document.getElementById("emptyMessage");
-  const explorerCount = document.getElementById("explorerCount");
 
-  tableBody.innerHTML = "";
-
-  explorerCount.textContent = explorers.length + " explorers";
+  document.getElementById("explorerCount").textContent = explorers.length + " explorers";
 
   if (explorers.length === 0) {
     emptyMessage.classList.remove("d-none");
-    return;
+  } else {
+    emptyMessage.classList.add("d-none");
   }
-  emptyMessage.classList.add("d-none");
 
-  explorers.forEach(function (explorer, index) {
-    const row = document.createElement("tr");
+  let rows = "";
 
-    row.innerHTML = `
-      <td>${index + 1}</td>
-      <td>${explorer.name}</td>
-      <td>${explorer.email}</td>
-      <td><span class="badge bg-moss">${explorer.trip}</span></td>
-      <td>${explorer.date}</td>
-      <td>${explorer.group}</td>
-      <td>${explorer.level}</td>
-      <td>
-        <button class="btn btn-sm btn-outline-success me-1" onclick="editExplorer(${explorer.id})" title="Edit">
-          <i class="bi bi-pencil"></i>
-        </button>
-        <button class="btn btn-sm btn-outline-danger" onclick="deleteExplorer(${explorer.id})" title="Cancel booking">
-          <i class="bi bi-trash"></i>
-        </button>
-      </td>
+  for (let i = 0; i < explorers.length; i++) {
+    rows += `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${explorers[i].name}</td>
+        <td>${explorers[i].email}</td>
+        <td><span class="badge bg-moss">${explorers[i].trip}</span></td>
+        <td>${explorers[i].date}</td>
+        <td>${explorers[i].group}</td>
+        <td>${explorers[i].level}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-success me-1" onclick="editExplorer(${i})">Edit</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteExplorer(${i})">Delete</button>
+        </td>
+      </tr>
     `;
+  }
 
-    tableBody.appendChild(row);
-  });
+  tableBody.innerHTML = rows;
 }
 
 function validateRegisterForm(name, email, trip, date, group, level) {
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
   if (name === "" || email === "" || trip === "" || date === "" || group === "" || level === "") {
     showAlert("alertBox", "Please fill in all the fields.", "danger");
     return false;
@@ -83,7 +77,7 @@ function validateRegisterForm(name, email, trip, date, group, level) {
     return false;
   }
 
-  if (!emailPattern.test(email)) {
+  if (!email.includes("@") || !email.includes(".")) {
     showAlert("alertBox", "That email doesn't look right.", "danger");
     return false;
   }
@@ -100,14 +94,16 @@ function resetForm() {
   registerForm.reset();
   document.getElementById("explorerId").value = "";
   document.getElementById("formTitle").textContent = "New Booking";
-  document.getElementById("saveBtn").innerHTML = '<i class="bi bi-plus-circle"></i> Save Booking';
+  document.getElementById("saveBtn").textContent = "Save Booking";
   document.getElementById("cancelBtn").classList.add("d-none");
 }
 
 function handleRegisterSubmit(event) {
   event.preventDefault();
 
-  const id = document.getElementById("explorerId").value;
+  // empty = new booking, a number = the row we are editing
+  const index = document.getElementById("explorerId").value;
+
   const name = document.getElementById("explorerName").value.trim();
   const email = document.getElementById("explorerEmail").value.trim();
   const trip = document.getElementById("explorerTrip").value;
@@ -115,55 +111,39 @@ function handleRegisterSubmit(event) {
   const group = document.getElementById("explorerGroup").value;
   const level = document.getElementById("explorerLevel").value;
 
-  if (!validateRegisterForm(name, email, trip, date, group, level)) {
+  if (validateRegisterForm(name, email, trip, date, group, level) === false) {
     return;
   }
 
+  const explorer = {
+    name: name,
+    email: email,
+    trip: trip,
+    date: date,
+    group: Number(group),
+    level: level
+  };
+
   const explorers = getExplorers();
 
-  if (id === "") {
-    const newExplorer = {
-      id: Date.now(),
-      name: name,
-      email: email,
-      trip: trip,
-      date: date,
-      group: Number(group),
-      level: level
-    };
-    explorers.push(newExplorer);
-    saveExplorers(explorers);
+  if (index === "") {
+    explorers.push(explorer);
     showAlert("alertBox", "You're booked, " + name + ". See you at the pond!", "success");
   } else {
-    const index = explorers.findIndex(function (e) {
-      return e.id === Number(id);
-    });
-
-    if (index !== -1) {
-      explorers[index].name = name;
-      explorers[index].email = email;
-      explorers[index].trip = trip;
-      explorers[index].date = date;
-      explorers[index].group = Number(group);
-      explorers[index].level = level;
-      saveExplorers(explorers);
-      showAlert("alertBox", "Booking updated.", "success");
-    }
+    explorers[index] = explorer;
+    showAlert("alertBox", "Booking updated.", "success");
   }
 
+  saveExplorers(explorers);
   resetForm();
   renderTable();
 }
 
-function editExplorer(id) {
+function editExplorer(index) {
   const explorers = getExplorers();
-  const explorer = explorers.find(function (e) {
-    return e.id === id;
-  });
+  const explorer = explorers[index];
 
-  if (!explorer) return;
-
-  document.getElementById("explorerId").value = explorer.id;
+  document.getElementById("explorerId").value = index;
   document.getElementById("explorerName").value = explorer.name;
   document.getElementById("explorerEmail").value = explorer.email;
   document.getElementById("explorerTrip").value = explorer.trip;
@@ -172,38 +152,43 @@ function editExplorer(id) {
   document.getElementById("explorerLevel").value = explorer.level;
 
   document.getElementById("formTitle").textContent = "Edit Booking";
-  document.getElementById("saveBtn").innerHTML = '<i class="bi bi-check-circle"></i> Save Changes';
+  document.getElementById("saveBtn").textContent = "Save Changes";
   document.getElementById("cancelBtn").classList.remove("d-none");
 
-  registerForm.scrollIntoView({ behavior: "smooth" });
+  registerForm.scrollIntoView();
 }
 
-function deleteExplorer(id) {
-  const confirmed = confirm("Cancel this booking?");
-  if (!confirmed) return;
+function deleteExplorer(index) {
+  if (confirm("Cancel this booking?") === false) {
+    return;
+  }
 
-  let explorers = getExplorers();
-
-  explorers = explorers.filter(function (e) {
-    return e.id !== id;
-  });
-
+  const explorers = getExplorers();
+  explorers.splice(index, 1);
   saveExplorers(explorers);
+
+  // row numbers change after a delete, so leave edit mode
+  resetForm();
   renderTable();
   showAlert("alertBox", "Booking cancelled.", "warning");
 }
 
+// adds 3 example bookings the first time the page is opened
 function addSampleExplorers() {
-  if (localStorage.getItem(STORAGE_KEY) !== null) return;
+  if (localStorage.getItem("frogquest_bookings") !== null) {
+    return;
+  }
 
   const samples = [
-    { id: 1, name: "Raneem", email: "raneem@sdkjordan.com", trip: "Night Pond Walk", date: "2026-12-04", group: 2, level: "Beginner" },
-    { id: 2, name: "Sewar Shorman", email: "sewar@sdkjordan.com", trip: "Wetland Day Trip", date: "2026-12-05", group: 3, level: "Intermediate" },
-    { id: 3, name: "Zayn Momany", email: "zayn@frogquest.com", trip: "Azraq Oasis Expedition", date: "2026-12-12", group: 1, level: "Expert" }
+    { name: "Raneem", email: "raneem@sdkjordan.com", trip: "Night Pond Walk", date: "2026-12-04", group: 2, level: "Beginner" },
+    { name: "Sewar Shorman", email: "sewar@sdkjordan.com", trip: "Wetland Day Trip", date: "2026-12-05", group: 3, level: "Intermediate" },
+    { name: "Zayn Momany", email: "zayn@frogquest.com", trip: "Azraq Oasis Expedition", date: "2026-12-12", group: 1, level: "Expert" }
   ];
 
   saveExplorers(samples);
 }
+
+// ===== Contact page =====
 
 const contactForm = document.getElementById("contactForm");
 
@@ -220,8 +205,7 @@ function handleContactSubmit(event) {
     return;
   }
 
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailPattern.test(email)) {
+  if (!email.includes("@") || !email.includes(".")) {
     showAlert("contactAlert", "That email doesn't look right.", "danger");
     return;
   }
@@ -231,13 +215,18 @@ function handleContactSubmit(event) {
     return;
   }
 
-  const messages = JSON.parse(localStorage.getItem("frogquest_messages")) || [];
+  const data = localStorage.getItem("frogquest_messages");
+  let messages = [];
+  if (data !== null) {
+    messages = JSON.parse(data);
+  }
+
   messages.push({
     name: name,
     email: email,
     subject: subject,
     message: message,
-    date: new Date().toLocaleString("en-GB")
+    date: new Date().toLocaleDateString()
   });
   localStorage.setItem("frogquest_messages", JSON.stringify(messages));
 
@@ -245,13 +234,14 @@ function handleContactSubmit(event) {
   contactForm.reset();
 }
 
-if (registerForm) {
+// this file is linked in more than one page, so check the form exists first
+if (registerForm !== null) {
   addSampleExplorers();
   renderTable();
   registerForm.addEventListener("submit", handleRegisterSubmit);
   document.getElementById("cancelBtn").addEventListener("click", resetForm);
 }
 
-if (contactForm) {
+if (contactForm !== null) {
   contactForm.addEventListener("submit", handleContactSubmit);
 }
