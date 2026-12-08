@@ -43,13 +43,11 @@
           <div class="card-body">
             <h4 class="card-title mb-3" id="formTitle">New Booking</h4>
 
-            <form id="registerForm" novalidate>
-
-              <input type="hidden" id="explorerId">
+            <form id="registerForm">
 
               <div class="mb-3">
                 <label for="explorerName" class="form-label">Full Name</label>
-                <input type="text" class="form-control" id="explorerName" placeholder="e.g. Sara Ahmad">
+                <input type="text" class="form-control" id="explorerName" placeholder="Your full name">
               </div>
 
               <div class="mb-3">
@@ -89,7 +87,7 @@
               </div>
 
               <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-primary" id="saveBtn">Save Booking</button>
+                <button type="button" class="btn btn-primary" id="saveBtn">Save Booking</button>
                 <button type="button" class="btn btn-outline-secondary d-none" id="cancelBtn">Cancel Edit</button>
               </div>
             </form>
@@ -128,7 +126,6 @@
             </p>
           </div>
         </div>
-        
       </section>
 
     </div>

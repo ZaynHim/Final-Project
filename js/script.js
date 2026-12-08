@@ -1,247 +1,235 @@
-// ===== Bookings page =====
+const tableBody = document.getElementById("explorersTableBody")
+const emptyMessage = document.getElementById("emptyMessage")
+const explorerCount = document.getElementById("explorerCount")
+const alertBox = document.getElementById("alertBox")
+const formTitle = document.getElementById("formTitle")
+const saveBtn = document.getElementById("saveBtn")
+const cancelBtn = document.getElementById("cancelBtn")
 
-function getExplorers() {
-  const data = localStorage.getItem("frogquest_bookings");
-  if (data === null) {
-    return [];
-  }
-  return JSON.parse(data);
+const nameInput = document.getElementById("explorerName")
+const emailInput = document.getElementById("explorerEmail")
+const tripInput = document.getElementById("explorerTrip")
+const dateInput = document.getElementById("explorerDate")
+const groupInput = document.getElementById("explorerGroup")
+const levelInput = document.getElementById("explorerLevel")
+
+const sendBtn = document.getElementById("sendBtn")
+const contactAlert = document.getElementById("contactAlert")
+const contactName = document.getElementById("contactName")
+const contactEmail = document.getElementById("contactEmail")
+const contactSubject = document.getElementById("contactSubject")
+const contactMessage = document.getElementById("contactMessage")
+
+let editIndex = -1
+let bookings = JSON.parse(localStorage.getItem("frogquest_bookings"))
+
+if (bookings === null){
+    bookings = [
+        {name:"Zayn", email:"zayn@gmail.com", trip:"Night Pond Walk", date:"2026-12-04", group:1, level:"Expert"},
+        {name:"Sewar", email:"sewar@gmail.com", trip:"Wetland Day Trip", date:"2026-12-05", group:3, level:"Beginner"},
+        {name:"Raneem", email:"raneem@gmail.com", trip:"Azraq Oasis Expedition", date:"2026-12-12", group:2, level:"Intermediate"}
+    ]
+    localStorage.setItem("frogquest_bookings", JSON.stringify(bookings))
 }
 
-function saveExplorers(explorers) {
-  localStorage.setItem("frogquest_bookings", JSON.stringify(explorers));
+const showMessage = (box, text, color) => {
+    box.innerHTML = `<div class="alert alert-${color}">${text}</div>`
 }
 
-// shows a bootstrap alert and removes it after 3 seconds
-function showAlert(containerId, message, type) {
-  const container = document.getElementById(containerId);
-
-  container.innerHTML = `
-    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-      ${message}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  `;
-
-  setTimeout(function () {
-    container.innerHTML = "";
-  }, 3000);
+const checkEmail = (email) => {
+    let at = false
+    let dot = false
+    for (let i=0; i < email.length; i++){
+        if (email[i] === "@"){
+            at = true
+        }
+        else if (email[i] === "."){
+            dot = true
+        }
+    }
+    if (at === true && dot === true){
+        return true
+    }
+    else{
+        return false
+    }
 }
 
-const registerForm = document.getElementById("registerForm");
-
-function renderTable() {
-  const explorers = getExplorers();
-  const tableBody = document.getElementById("explorersTableBody");
-  const emptyMessage = document.getElementById("emptyMessage");
-
-  document.getElementById("explorerCount").textContent = explorers.length + " explorers";
-
-  if (explorers.length === 0) {
-    emptyMessage.classList.remove("d-none");
-  } else {
-    emptyMessage.classList.add("d-none");
-  }
-
-  let rows = "";
-
-  for (let i = 0; i < explorers.length; i++) {
-    rows += `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${explorers[i].name}</td>
-        <td>${explorers[i].email}</td>
-        <td><span class="badge bg-moss">${explorers[i].trip}</span></td>
-        <td>${explorers[i].date}</td>
-        <td>${explorers[i].group}</td>
-        <td>${explorers[i].level}</td>
-        <td>
-          <button class="btn btn-sm btn-outline-success me-1" onclick="editExplorer(${i})">Edit</button>
-          <button class="btn btn-sm btn-outline-danger" onclick="deleteExplorer(${i})">Delete</button>
-        </td>
-      </tr>
-    `;
-  }
-
-  tableBody.innerHTML = rows;
+function clearForm(){
+    nameInput.value = ""
+    emailInput.value = ""
+    tripInput.value = ""
+    dateInput.value = ""
+    groupInput.value = ""
+    levelInput.value = ""
+    editIndex = -1
+    formTitle.textContent = "New Booking"
+    saveBtn.textContent = "Save Booking"
+    cancelBtn.classList.add("d-none")
 }
 
-function validateRegisterForm(name, email, trip, date, group, level) {
-  if (name === "" || email === "" || trip === "" || date === "" || group === "" || level === "") {
-    showAlert("alertBox", "Please fill in all the fields.", "danger");
-    return false;
-  }
+function showBookings(){
+    tableBody.innerHTML = ""
+    explorerCount.textContent = `${bookings.length} explorers`
 
-  if (name.length < 3) {
-    showAlert("alertBox", "Name must be at least 3 characters.", "danger");
-    return false;
-  }
+    if (bookings.length === 0){
+        emptyMessage.classList.remove("d-none")
+    }
+    else{
+        emptyMessage.classList.add("d-none")
+    }
 
-  if (!email.includes("@") || !email.includes(".")) {
-    showAlert("alertBox", "That email doesn't look right.", "danger");
-    return false;
-  }
+    for (let i=0; i < bookings.length; i++){
+        const tr = document.createElement("tr")
+        tr.innerHTML = `
+            <td>${i + 1}</td>
+            <td>${bookings[i].name}</td>
+            <td>${bookings[i].email}</td>
+            <td><span class="badge bg-moss">${bookings[i].trip}</span></td>
+            <td>${bookings[i].date}</td>
+            <td>${bookings[i].group}</td>
+            <td>${bookings[i].level}</td>
+        `
 
-  if (isNaN(group) || Number(group) < 1 || Number(group) > 10) {
-    showAlert("alertBox", "Group size has to be between 1 and 10 people.", "danger");
-    return false;
-  }
+        const td = document.createElement("td")
 
-  return true;
+        const editBtn = document.createElement("button")
+        editBtn.textContent = "Edit"
+        editBtn.className = "btn btn-sm btn-outline-success me-1"
+
+        const deleteBtn = document.createElement("button")
+        deleteBtn.textContent = "Delete"
+        deleteBtn.className = "btn btn-sm btn-outline-danger"
+
+        editBtn.addEventListener("click", () => {
+            editIndex = i
+            nameInput.value = bookings[i].name
+            emailInput.value = bookings[i].email
+            tripInput.value = bookings[i].trip
+            dateInput.value = bookings[i].date
+            groupInput.value = bookings[i].group
+            levelInput.value = bookings[i].level
+            formTitle.textContent = "Edit Booking"
+            saveBtn.textContent = "Save Changes"
+            cancelBtn.classList.remove("d-none")
+        })
+
+        deleteBtn.addEventListener("click", () => {
+            let newBookings = []
+            for (let j=0; j < bookings.length; j++){
+                if (j === i){
+                    continue
+                }
+                newBookings = [...newBookings, bookings[j]]
+            }
+            bookings = newBookings
+            localStorage.setItem("frogquest_bookings", JSON.stringify(bookings))
+            clearForm()
+            showBookings()
+            showMessage(alertBox, "Booking cancelled", "warning")
+        })
+
+        td.appendChild(editBtn)
+        td.appendChild(deleteBtn)
+        tr.appendChild(td)
+        tableBody.appendChild(tr)
+    }
 }
 
-function resetForm() {
-  registerForm.reset();
-  document.getElementById("explorerId").value = "";
-  document.getElementById("formTitle").textContent = "New Booking";
-  document.getElementById("saveBtn").textContent = "Save Booking";
-  document.getElementById("cancelBtn").classList.add("d-none");
+if (saveBtn !== null){
+    showBookings()
+
+    saveBtn.addEventListener("click", () => {
+        const name = nameInput.value
+        const email = emailInput.value
+        const trip = tripInput.value
+        const date = dateInput.value
+        const group = groupInput.value
+        const level = levelInput.value
+
+        if (!name || !email || !trip || !date || !group || !level){
+            showMessage(alertBox, "Please fill in all the fields", "danger")
+            return
+        }
+        if (name.length < 3){
+            showMessage(alertBox, "Name must be at least 3 characters", "danger")
+            return
+        }
+        if (checkEmail(email) === false){
+            showMessage(alertBox, "That email doesn't look right", "danger")
+            return
+        }
+        if (group < 1 || group > 10){
+            showMessage(alertBox, "Group size has to be between 1 and 10 people", "danger")
+            return
+        }
+
+        const booking = {
+            name:name,
+            email:email,
+            trip:trip,
+            date:date,
+            group:group,
+            level:level
+        }
+
+        if (editIndex === -1){
+            bookings = [...bookings, booking]
+            showMessage(alertBox, `You're booked, ${name}. See you at the pond!`, "success")
+        }
+        else{
+            bookings[editIndex] = booking
+            showMessage(alertBox, "Booking updated", "success")
+        }
+
+        localStorage.setItem("frogquest_bookings", JSON.stringify(bookings))
+        clearForm()
+        showBookings()
+    })
+
+    cancelBtn.addEventListener("click", () => {
+        clearForm()
+    })
 }
 
-function handleRegisterSubmit(event) {
-  event.preventDefault();
+if (sendBtn !== null){
+    sendBtn.addEventListener("click", () => {
+        const name = contactName.value
+        const email = contactEmail.value
+        const subject = contactSubject.value
+        const message = contactMessage.value
 
-  // empty = new booking, a number = the row we are editing
-  const index = document.getElementById("explorerId").value;
+        if (!name || !email || !subject || !message){
+            showMessage(contactAlert, "Please fill in all the fields", "danger")
+            return
+        }
+        if (checkEmail(email) === false){
+            showMessage(contactAlert, "That email doesn't look right", "danger")
+            return
+        }
+        if (message.length < 10){
+            showMessage(contactAlert, "Your message is too short, write at least 10 characters", "danger")
+            return
+        }
 
-  const name = document.getElementById("explorerName").value.trim();
-  const email = document.getElementById("explorerEmail").value.trim();
-  const trip = document.getElementById("explorerTrip").value;
-  const date = document.getElementById("explorerDate").value;
-  const group = document.getElementById("explorerGroup").value;
-  const level = document.getElementById("explorerLevel").value;
+        let messages = JSON.parse(localStorage.getItem("frogquest_messages"))
+        if (messages === null){
+            messages = []
+        }
 
-  if (validateRegisterForm(name, email, trip, date, group, level) === false) {
-    return;
-  }
+        const newMessage = {
+            name:name,
+            email:email,
+            subject:subject,
+            message:message
+        }
+        messages = [...messages, newMessage]
+        localStorage.setItem("frogquest_messages", JSON.stringify(messages))
 
-  const explorer = {
-    name: name,
-    email: email,
-    trip: trip,
-    date: date,
-    group: Number(group),
-    level: level
-  };
-
-  const explorers = getExplorers();
-
-  if (index === "") {
-    explorers.push(explorer);
-    showAlert("alertBox", "You're booked, " + name + ". See you at the pond!", "success");
-  } else {
-    explorers[index] = explorer;
-    showAlert("alertBox", "Booking updated.", "success");
-  }
-
-  saveExplorers(explorers);
-  resetForm();
-  renderTable();
-}
-
-function editExplorer(index) {
-  const explorers = getExplorers();
-  const explorer = explorers[index];
-
-  document.getElementById("explorerId").value = index;
-  document.getElementById("explorerName").value = explorer.name;
-  document.getElementById("explorerEmail").value = explorer.email;
-  document.getElementById("explorerTrip").value = explorer.trip;
-  document.getElementById("explorerDate").value = explorer.date;
-  document.getElementById("explorerGroup").value = explorer.group;
-  document.getElementById("explorerLevel").value = explorer.level;
-
-  document.getElementById("formTitle").textContent = "Edit Booking";
-  document.getElementById("saveBtn").textContent = "Save Changes";
-  document.getElementById("cancelBtn").classList.remove("d-none");
-
-  registerForm.scrollIntoView();
-}
-
-function deleteExplorer(index) {
-  if (confirm("Cancel this booking?") === false) {
-    return;
-  }
-
-  const explorers = getExplorers();
-  explorers.splice(index, 1);
-  saveExplorers(explorers);
-
-  // row numbers change after a delete, so leave edit mode
-  resetForm();
-  renderTable();
-  showAlert("alertBox", "Booking cancelled.", "warning");
-}
-
-// adds 3 example bookings the first time the page is opened
-function addSampleExplorers() {
-  if (localStorage.getItem("frogquest_bookings") !== null) {
-    return;
-  }
-
-  const samples = [
-    { name: "Raneem", email: "raneem@sdkjordan.com", trip: "Night Pond Walk", date: "2026-12-04", group: 2, level: "Beginner" },
-    { name: "Sewar Shorman", email: "sewar@sdkjordan.com", trip: "Wetland Day Trip", date: "2026-12-05", group: 3, level: "Intermediate" },
-    { name: "Zayn Momany", email: "zayn@frogquest.com", trip: "Azraq Oasis Expedition", date: "2026-12-12", group: 1, level: "Expert" }
-  ];
-
-  saveExplorers(samples);
-}
-
-// ===== Contact page =====
-
-const contactForm = document.getElementById("contactForm");
-
-function handleContactSubmit(event) {
-  event.preventDefault();
-
-  const name = document.getElementById("contactName").value.trim();
-  const email = document.getElementById("contactEmail").value.trim();
-  const subject = document.getElementById("contactSubject").value;
-  const message = document.getElementById("contactMessage").value.trim();
-
-  if (name === "" || email === "" || subject === "" || message === "") {
-    showAlert("contactAlert", "Please fill in all the fields.", "danger");
-    return;
-  }
-
-  if (!email.includes("@") || !email.includes(".")) {
-    showAlert("contactAlert", "That email doesn't look right.", "danger");
-    return;
-  }
-
-  if (message.length < 10) {
-    showAlert("contactAlert", "Your message is too short, write at least 10 characters.", "danger");
-    return;
-  }
-
-  const data = localStorage.getItem("frogquest_messages");
-  let messages = [];
-  if (data !== null) {
-    messages = JSON.parse(data);
-  }
-
-  messages.push({
-    name: name,
-    email: email,
-    subject: subject,
-    message: message,
-    date: new Date().toLocaleDateString()
-  });
-  localStorage.setItem("frogquest_messages", JSON.stringify(messages));
-
-  showAlert("contactAlert", "Thanks " + name + ", got it. I'll get back to you soon.", "success");
-  contactForm.reset();
-}
-
-// this file is linked in more than one page, so check the form exists first
-if (registerForm !== null) {
-  addSampleExplorers();
-  renderTable();
-  registerForm.addEventListener("submit", handleRegisterSubmit);
-  document.getElementById("cancelBtn").addEventListener("click", resetForm);
-}
-
-if (contactForm !== null) {
-  contactForm.addEventListener("submit", handleContactSubmit);
+        showMessage(contactAlert, `Thanks ${name}, got it. I'll get back to you soon`, "success")
+        contactName.value = ""
+        contactEmail.value = ""
+        contactSubject.value = ""
+        contactMessage.value = ""
+    })
 }

@@ -1,12 +1,3 @@
-/* colors used in this site
-   sand        #f3f1e6  (page background)
-   dark sand   #e4e0cc
-   pond green  #3f6b4a
-   dark pond   #2f5238
-   moss green  #8aa43b
-   dark moss   #6f8530
-   mud brown   #3b2f24
-*/
 
 body {
   background-color: #f3f1e6;
@@ -44,7 +35,6 @@ body {
   background-color: #3f6b4a;
 }
 
-/* navbar */
 
 .main-navbar {
   background-color: #3b2f24;
@@ -72,11 +62,10 @@ body {
   border-bottom: 2px solid #8aa43b;
 }
 
-/* home page */
 
 .hero {
   background-image: linear-gradient(rgba(47, 82, 56, 0.72), rgba(59, 47, 36, 0.82)),
-                    url("https://commons.wikimedia.org/wiki/Special:FilePath/Red_eyed_tree_frog_edit2.jpg?width=1600");
+                    url("/img/Southern\ Corroboree\ Frog\ 1.webp");
   background-size: cover;
   background-position: center;
   color: #fff;
@@ -174,7 +163,6 @@ body {
   color: #fff;
 }
 
-/* register page */
 
 .form-card {
   border-top: 5px solid #8aa43b;
@@ -188,7 +176,6 @@ body {
   transform: scale(1.1);
 }
 
-/* gallery page */
 
 .gallery-item {
   position: relative;
@@ -229,7 +216,6 @@ body {
   opacity: 1;
 }
 
-/* frog body page */
 
 .table-pond th {
   background-color: #3f6b4a;
@@ -319,7 +305,6 @@ body {
   font-size: 0.95rem;
 }
 
-/* contact page */
 
 .info-card {
   background-color: #3b2f24;
@@ -350,7 +335,6 @@ body {
   color: #8aa43b;
 }
 
-/* footer */
 
 .main-footer {
   background-color: #3b2f24;
@@ -359,7 +343,6 @@ body {
   font-size: 0.95rem;
 }
 
-/* phones */
 
 @media (max-width: 576px) {
   .hero {
